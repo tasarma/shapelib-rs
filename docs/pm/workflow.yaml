@@ -1,0 +1,70 @@
+# docs/pm/workflow.yaml — per-project config for the groundwork plugin.
+# /groundwork:pm wrote it after the Core Idea was approved.
+# Schema: schemas/workflow.schema.json (in the plugin).
+# Validate: python3 <plugin>/scripts/pp.py validate docs/pm/workflow.yaml
+#
+# NEVER put secrets here (tokens, passwords, URLs with credentials).
+# Tracker authentication comes from the MCP server you configure with `claude mcp add`.
+
+schema_version: 2
+
+product:
+  name: shapelib-rs
+  goal: In 5 weeks, run the read paths of safileio.c, dbfopen.c and shpopen.c from Rust behind an unchanged shapefil.h, with every Mainmatter chapter 3 section practised in a story and written up.
+
+users:
+  - name: Learner-developer
+    description: The owner. Applies for Rust systems roles and practises C/Rust FFI and incremental migration on shapelib, part-time.
+    goals: [Understand each concept from the book, then apply it to real C code, Publish one short write-up per story]
+
+constraints:
+  - type: technical
+    description: shapefil.h stays the public C API.
+  - type: technical
+    description: The existing C tests pass after every story, in the C build and in the Rust-backed build.
+  - type: technical
+    description: Read paths only. Port safileio.c, the DBF read functions and the SHP read functions. shptree.c read side is in Later.
+  - type: technical
+    description: The Rust-backed build is Linux only.
+  - type: business
+    description: Personal fork with no upstream PRs. One person, part-time, 5 weeks as a hard stop.
+  - type: compliance
+    description: Keep shapelib's LICENSE-MIT and LICENSE-LGPL files.
+  - type: compliance
+    description: The course is PolyForm-Noncommercial. Stories, code and write-ups link to book sections and never copy book text or exercise code.
+
+prioritization: value-effort
+
+estimation:
+  unit: story_points
+  scale: [1, 2, 3, 5, 8, 13]
+
+# Project-local story template: the plugin's user-story.md plus a "Learn first" section.
+templates:
+  story: docs/pm/templates/user-story.md
+
+writing_style: plain-english      # ste | plain-english | none
+glossary: docs/pm/glossary.md
+
+# A story may only move to `status: approved` when these hold.
+definition_of_ready:
+  - Has at least one Given/When/Then acceptance criterion
+  - Is estimated
+  - Has no unresolved dependencies
+  - Learn first links a chapter 3 section and its exercise
+
+# Appended to each synced issue as a checklist.
+definition_of_done:
+  - Linked book section read and exercise solved
+  - C tests, Rust tests and differential tests pass
+  - "Every unsafe block has a // SAFETY: comment"
+  - Write-up note docs/notes/US-NNN.md added in the implementation repo
+  - PR reviewed and merged
+
+tracker:
+  type: github
+  github:
+    repo: tasarma/shapelib-rs
+    labels:
+      epic: epic
+      story: user-story
