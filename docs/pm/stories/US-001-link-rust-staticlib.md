@@ -75,3 +75,5 @@ Constraints that apply:
 
 - Estimate 5 includes the section 01 exercise.
 - Write the CMake method (custom command or Corrosion) and the reason in `docs/notes/US-001.md`.
+- Nothing references the Rust archive yet, so the linker would drop it from `libshp.so`. Rust mode only, `shapelib-ffi` exports a no-op marker `shapelib_rust_linked`, and the link adds `-Wl,-u,shapelib_rust_linked` to keep it. `tests/build_modes_test.sh` (`just build-modes-test`) checks that `nm -D --defined-only libshp.so` lists the marker in Rust mode and doesn't list it in the default mode.
+- Remove the marker and the `-u` link option once the first real C function (from safileio.c, EPIC-002) moves to Rust. Then change the S2 check in `tests/build_modes_test.sh` to look for that function's symbol.

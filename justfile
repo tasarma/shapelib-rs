@@ -26,5 +26,9 @@ deny:
 miri:
     cargo +nightly miri test -p shapelib-core
 
+# US-001: default build stays pure C; SHAPELIB_RUST=ON links the Rust staticlib
+build-modes-test:
+    tests/build_modes_test.sh
+
 bench-c:
     ctest --test-dir build -R shp_bench -V
