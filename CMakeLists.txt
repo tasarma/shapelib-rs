@@ -161,8 +161,55 @@ endif()
 if(UNIX)
   find_library(M_LIB m)
   if(M_LIB)
-    target_link_libraries(${PACKAGE} -lm)
+    # Keyword form: every target_link_libraries call on a target must use the same style.
+    # PUBLIC, like the old plain form: the contrib tools get libm through shp.
+    target_link_libraries(${PACKAGE} PUBLIC m)
   endif()
+endif()
+
+# Rust-backed build (US-001): cargo builds the shapelib-ffi staticlib and
+# shapelib links it. The default (OFF) build is pure C and never runs cargo.
+option(SHAPELIB_RUST "Link the Rust shapelib-ffi staticlib into shapelib (Linux only)" OFF)
+
+if(SHAPELIB_RUST)
+  if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "SHAPELIB_RUST=ON is supported on Linux only")
+  endif()
+
+  # Searched only in Rust mode, so the default build doesn't need a Rust toolchain.
+  find_program(CARGO_EXECUTABLE cargo)
+  if(NOT CARGO_EXECUTABLE)
+    message(FATAL_ERROR "SHAPELIB_RUST=ON needs cargo on PATH")
+  endif()
+
+  # Match the cargo profile to the CMake build type.
+  if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+    set(CARGO_PROFILE_FLAG "")
+    set(CARGO_PROFILE_DIR debug)
+  else()
+    set(CARGO_PROFILE_FLAG --release)
+    set(CARGO_PROFILE_DIR release)
+  endif()
+
+  # Cargo output lives in the build tree, so every build directory is self-contained.
+  set(CARGO_TARGET_DIR ${CMAKE_BINARY_DIR}/cargo)
+  set(SHAPELIB_FFI_LIB ${CARGO_TARGET_DIR}/${CARGO_PROFILE_DIR}/libshapelib_ffi.a)
+
+  # Always runs; cargo itself decides whether anything needs rebuilding.
+  add_custom_target(shapelib_ffi_cargo
+    COMMAND ${CMAKE_COMMAND} -E env CARGO_TARGET_DIR=${CARGO_TARGET_DIR}
+            ${CARGO_EXECUTABLE} build -p shapelib-ffi --locked ${CARGO_PROFILE_FLAG}
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    BYPRODUCTS ${SHAPELIB_FFI_LIB}
+    COMMENT "Building the shapelib-ffi staticlib with cargo"
+    USES_TERMINAL
+  )
+  add_dependencies(${PACKAGE} shapelib_ffi_cargo)
+
+  # Nothing calls into Rust yet, so the linker would drop the whole archive.
+  # -u marks the marker symbol as needed; it must come before the archive.
+  # Remove the marker once the first safileio.c function moves to Rust (EPIC-002).
+  target_link_libraries(${PACKAGE} PRIVATE "-Wl,-u,shapelib_rust_linked" ${SHAPELIB_FFI_LIB})
 endif()
 
 # Convert shp_LIB_VERSIONINFO libtool version format into SOVERSION
