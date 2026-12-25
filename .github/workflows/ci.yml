@@ -28,6 +28,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspace: ". -> build/cargo"
+      - run: cmake -S . -B build-rust -DCMAKE_BUILD_TYPE=Debug -DSHAPELIB_RUST=ON
       - run: cmake --build build -j
       # Proves the staticlib is really linked; ctest alone can't (US-001 Lesson 1).
       # Remove with the marker in EPIC-002.
