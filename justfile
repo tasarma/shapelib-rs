@@ -1,12 +1,18 @@
 default: ci
 
 # Same checks as CI
-ci: c-test fmt lint test doc deny
+ci: c-test c-test-rust fmt lint test doc deny
 
 c-test:
     cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
     cmake --build build -j
     ctest --test-dir build --output-on-failure -E shp_bench
+
+c-test-rust:
+    cmake -S . -B build-rust -DCMAKE_BUILD_TYPE=Debug -DSHAPELIB_RUST=ON
+    cmake --build build-rust -j
+    nm -D --defined-only build-rust/libshp.so | grep -qw shapelib_rust_linked
+    ctest --test-dir build-rust --output-on-failure -E shp_bench
 
 fmt:
     cargo fmt --all -- --check
