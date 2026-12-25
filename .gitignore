@@ -66,3 +66,6 @@ build/
 /target
 /build
 /build-rust/
+
+# groundwork: synced stories (local only)
+docs/pm/archive/

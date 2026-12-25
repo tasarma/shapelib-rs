@@ -4,7 +4,7 @@
 
 Epics in priority order (value-effort), each with its user stories. Every story file holds its Given/When/Then acceptance criteria.
 
-**Epics:** 5 · **Stories:** 8 (draft 0, review 0, approved 8) · **Synced:** 10
+**Epics:** 5 · **Stories:** 7 (draft 0, review 0, approved 7) · **Synced:** 9
 
 ## [EPIC-001](epics/EPIC-001-both-builds-safety-net.md) Every C-to-Rust swap is checked in both builds
 
@@ -12,7 +12,6 @@ Status: approved · Horizon: now · Priority: 5 · Tracker: [2](https://github.c
 
 | Story | Title | Status | Estimate | AC | Tracker |
 |---|---|---|---|---|---|
-| [US-001](stories/US-001-link-rust-staticlib.md) | Link the Rust staticlib into shapelib with SHAPELIB_RUST=ON | approved | 5 | 4 | [4](https://github.com/tasarma/shapelib-rs/issues/4) |
 | [US-002](stories/US-002-ci-both-build-modes.md) | Build and test both modes in CI | approved | 3 | 4 | [5](https://github.com/tasarma/shapelib-rs/issues/5) |
 | [US-003](stories/US-003-split-read-write-files.md) | Split shpopen.c and dbfopen.c into read and write files | approved | 3 | 4 | [6](https://github.com/tasarma/shapelib-rs/issues/6) |
 | [US-004](stories/US-004-dump-diff-test.md) | Diff shpdump and dbfdump output for every sample file | approved | 5 | 6 | [7](https://github.com/tasarma/shapelib-rs/issues/7) |
