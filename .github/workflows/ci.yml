@@ -21,14 +21,14 @@ jobs:
       - run: ctest --test-dir build --output-on-failure -E shp_bench
 
   c-tests-rust:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest            # the Rust-backed build is Linux only
     steps:
       - uses: actions/checkout@v5
-      - run: rustup toolchain install
+      - run: rustup toolchain install # installs the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
         with:
-          workspace: ". -> build/cargo"
-      - run: cmake -S . -B build-rust -DCMAKE_BUILD_TYPE=Debug -DSHAPELIB_RUST=ON
+          workspaces: ". -> build/cargo"   # CMake sets CARGO_TARGET_DIR=build/cargo
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DSHAPELIB_RUST=ON
       - run: cmake --build build -j
       # Proves the staticlib is really linked; ctest alone can't (US-001 Lesson 1).
       # Remove with the marker in EPIC-002.
@@ -39,7 +39,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: rustup toolchain install # installs the version in rust-toolchain.toml
+      - run: rustup toolchain install      # installs the version in rust-toolchain.toml
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
